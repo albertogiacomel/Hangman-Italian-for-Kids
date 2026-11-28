@@ -37,16 +37,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-blue-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300 font-sans selection:bg-blue-200">
-      <header className="bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b dark:border-gray-800">
+      <header className="bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-20 px-4 py-3 flex flex-wrap items-center justify-between gap-y-2 border-b dark:border-gray-800">
         <div className="flex items-center gap-2">
           <div className="bg-blue-600 text-white p-2 rounded-lg text-xl shadow-inner">🇮🇹</div>
           <div>
             <h1 className="text-xl font-title text-blue-800 dark:text-blue-400 leading-none">Hangman</h1>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-blue-400 dark:text-blue-300">{t.subtitle}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300">{t.subtitle}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-3 py-1 rounded-full text-xs font-bold border border-orange-200 dark:border-orange-800">🔥 {state.streak}</div>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-400 px-3 py-1 rounded-full text-xs font-bold border border-orange-200 dark:border-orange-800">🔥 {state.streak}</div>
           <div className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-3 py-1 rounded-full text-xs font-bold border border-yellow-200 dark:border-yellow-800">⭐ {state.totalStars}</div>
           <GameKitControls gameId="hangman" />
           <button className="ag-button ag-button--danger" onClick={() => {
@@ -74,7 +74,7 @@ export default function App() {
                 <span>{CategoryEmoji[state.currentWord?.category as keyof typeof CategoryEmoji] || '🏷️'} {t.categories[state.currentWord?.category || '']}</span>
                 <button 
                   onClick={() => speakWithGemini(t.categories[state.currentWord?.category || ''], language)}
-                  className="ml-2 p-1 hover:text-blue-500 transition-colors"
+                  className="ml-2 min-h-11 min-w-11 flex items-center justify-center p-1 hover:text-blue-500 transition-colors"
                 >🔊</button>
               </div>
               
@@ -166,9 +166,9 @@ export default function App() {
         </div>
       )}
 
-      <footer className="text-center p-8 text-gray-400 dark:text-gray-500 text-xs">
-        <p className="mb-1">{t.keyboard_msg}</p>
-        <p className="font-bold text-gray-500 dark:text-gray-400">{t.slogan}</p>
+      <footer className="text-center p-8 text-gray-600 dark:text-gray-500 text-xs">
+        <p className="mb-1">Usa la tastiera fisica per giocare!</p>
+        <p className="font-bold text-gray-600 dark:text-gray-400">{t.slogan}</p>
       </footer>
     </div>
   );

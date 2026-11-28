@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "selector": ".kb-key",
+      "reason": "Tastiera su schermo densa: 26 tasti contigui non possono raggiungere 44 px su mobile senza rompere la tastiera (WCAG 2.5.8 essential)",
+      "maxSize": 39
+    }
+  ]
+}

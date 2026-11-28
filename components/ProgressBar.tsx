@@ -13,7 +13,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ current, max, label })
   return (
     <div className="w-full flex flex-col gap-1">
       {label && (
-        <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-blue-500 dark:text-blue-300 transition-colors">
+        <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 transition-colors">
           <span>{label}</span>
           <span>{current} / {max}</span>
         </div>
