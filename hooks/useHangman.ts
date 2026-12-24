@@ -71,7 +71,22 @@ export function useHangman(language: Language, sfxEnabled: boolean, requestedDif
         if (availableWords.length === 0) availableWords = INITIAL_WORDS.filter(w => w.difficulty === nextDiff);
       }
 
-      const selected = availableWords[Math.floor(Math.random() * availableWords.length)];
+      const nextSeed = (() => {
+        let s = (Date.now() + wordsAttempted.length) >>> 0;
+        try {
+          if (typeof window !== 'undefined') {
+            const m = /(?:^|[#&])seed=(\d+)/.exec(window.location.hash);
+            const q = new URLSearchParams(window.location.search).get('seed');
+            const raw = m?.[1] ?? (q && /^\d+$/.test(q) ? q : null);
+            if (raw) s = (Number.parseInt(raw, 10) + wordsAttempted.length) >>> 0;
+          }
+        } catch { /* ignore */ }
+        s = (s + 0x6d2b79f5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      })();
+      const selected = availableWords[Math.floor(nextSeed * availableWords.length)];
       if (CONFIG.enable_audio && selected) {
         preloadAudio(selected.italian, 'it');
         preloadAudio(selected.english, 'en');
@@ -191,7 +206,20 @@ export function useHangman(language: Language, sfxEnabled: boolean, requestedDif
         );
 
         if (unrevealed.length > 0) {
-          const char = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+          let s = (Date.now() + guessedLetters.length) >>> 0;
+          try {
+            if (typeof window !== 'undefined') {
+              const m = /(?:^|[#&])seed=(\d+)/.exec(window.location.hash);
+              const q = new URLSearchParams(window.location.search).get('seed');
+              const raw = m?.[1] ?? (q && /^\d+$/.test(q) ? q : null);
+              if (raw) s = (Number.parseInt(raw, 10) + guessedLetters.length + 17) >>> 0;
+            }
+          } catch { /* ignore */ }
+          s = (s + 0x6d2b79f5) | 0;
+          let h = Math.imul(s ^ (s >>> 15), 1 | s);
+          h = (h + Math.imul(h ^ (h >>> 7), 61 | h)) ^ h;
+          const rand = ((h ^ (h >>> 14)) >>> 0) / 4294967296;
+          const char = unrevealed[Math.floor(rand * unrevealed.length)];
           const tempGuessed = [...guessedLetters, char];
           const isWon = target.split('').every(c => tempGuessed.includes(c) || c === ' ' || c === '-');
           

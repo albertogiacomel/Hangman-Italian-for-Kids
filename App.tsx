@@ -1,6 +1,6 @@
 import {useGamePreferences,GameKitControls} from './shared/game-kit';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Language, CategoryEmoji } from './data/types';
 import { CONFIG } from './data/constants';
 import { TRANSLATIONS } from './data/translations';
@@ -17,6 +17,14 @@ export default function App() {
   const sfxEnabled = !kitPreferences.muted && kitPreferences.effects;
   const { state, handleLetterGuess, handleHint, selectNewWord, resetGame } = useHangman(language, sfxEnabled, kitPreferences.difficulty);
   const t = TRANSLATIONS[language];
+  const nextWordRef = useRef<HTMLButtonElement>(null);
+
+  // Move focus into the result dialog so screen readers announce win/lose.
+  useEffect(() => {
+    if (state.gameStatus === 'won' || state.gameStatus === 'lost') {
+      nextWordRef.current?.focus();
+    }
+  }, [state.gameStatus]);
 
   // Listener per la tastiera fisica
   useEffect(() => {
@@ -74,8 +82,9 @@ export default function App() {
                 <span>{CategoryEmoji[state.currentWord?.category as keyof typeof CategoryEmoji] || '🏷️'} {t.categories[state.currentWord?.category || '']}</span>
                 <button 
                   onClick={() => speakWithGemini(t.categories[state.currentWord?.category || ''], language)}
+                  aria-label={language === 'it' ? 'Ascolta la categoria' : 'Listen to the category'}
                   className="ml-2 min-h-11 min-w-11 flex items-center justify-center p-1 hover:text-blue-500 transition-colors"
-                >🔊</button>
+                ><span aria-hidden="true">🔊</span></button>
               </div>
               
               <div className="text-4xl md:text-6xl font-mono font-bold tracking-tighter flex flex-wrap justify-center gap-x-3 gap-y-1">
@@ -86,7 +95,7 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="h-8 text-blue-600 dark:text-blue-400 font-bold text-lg animate-pulse">{state.feedback}</div>
+              <div className="h-8 text-blue-600 dark:text-blue-400 font-bold text-lg animate-pulse" role="status" aria-live="polite">{state.feedback}</div>
               
               <button 
                 onClick={handleHint} 
@@ -104,13 +113,14 @@ export default function App() {
           
           <div className="mt-8 flex justify-center gap-2 items-center text-sm font-medium text-gray-500 dark:text-gray-400">
             <span className="mr-2">{t.attempts}:</span>
-            <div className="flex gap-1">
+            <div className="flex gap-1" aria-hidden="true">
               {[...Array(CONFIG.max_attempts)].map((_, i) => (
                 <span key={i} className={`text-xl transition-all duration-300 ${i < state.attemptsRemaining ? "text-red-500 scale-110" : "text-gray-200 dark:text-gray-800 opacity-50"}`}>
                   {i < state.attemptsRemaining ? "❤️" : "🖤"}
                 </span>
               ))}
             </div>
+            <span className="sr-only">{state.attemptsRemaining}</span>
           </div>
         </div>
 
@@ -119,11 +129,11 @@ export default function App() {
 
       {(state.gameStatus === 'won' || state.gameStatus === 'lost') && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl animate-pop border-t-8 border-blue-500">
-            <div className="text-8xl mb-4 animate-bounce-slow">
+          <div role="dialog" aria-modal="true" aria-labelledby="hangman-result-title" className="bg-white dark:bg-gray-900 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl animate-pop border-t-8 border-blue-500">
+            <div className="text-8xl mb-4 animate-bounce-slow" aria-hidden="true">
               {state.gameStatus === 'won' ? '🏆' : '😿'}
             </div>
-            <h2 className="text-3xl font-title mb-4 text-gray-800 dark:text-white">
+            <h2 id="hangman-result-title" className="text-3xl font-title mb-4 text-gray-800 dark:text-white">
               {state.gameStatus === 'won' ? t.win_title : t.lose_title}
             </h2>
             <div className="space-y-4 mb-8">
@@ -157,6 +167,7 @@ export default function App() {
             </div>
             
             <button 
+              ref={nextWordRef}
               onClick={selectNewWord} 
               className="w-full bg-blue-600 text-white font-bold py-5 rounded-2xl shadow-lg hover:bg-blue-700 active:scale-95 transition-all text-xl"
             >
